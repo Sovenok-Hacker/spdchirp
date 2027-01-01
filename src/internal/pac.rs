@@ -5,7 +5,7 @@ use thiserror::Error;
 use zerocopy::byteorder::little_endian::{U16, U32};
 use zerocopy::{FromBytes, IntoBytes};
 
-use crate::crc16::crc16;
+use crate::internal::crc16::crc16;
 
 pub const PAC_MAGIC: u32 = 0xFFFAFFFA;
 pub const PAC_HEADER_SIZE: usize = 2124;
