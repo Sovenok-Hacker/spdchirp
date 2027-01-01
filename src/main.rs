@@ -156,7 +156,7 @@ fn load_pac(path: &PathBuf, check_crc1: bool, check_crc2: bool) -> PacFile {
                 }
                 UnsupportedVersion(version) => {
                     eprintln!(
-                        "Unsupported PAC version: \"{}\", only \"{}\" and \"{}\" is currently supported",
+                        "Unsupported PAC version: \"{}\", only \"{}\" and \"{}\" are currently supported",
                         version,
                         decode_zerocopy_utf16(PAC_R100_VERSION),
                         decode_zerocopy_utf16(PAC_R201_VERSION)
