@@ -11,9 +11,9 @@ pub const PAC_MAGIC: u32 = 0xFFFAFFFA;
 pub const PAC_HEADER_SIZE: usize = 2124;
 pub const PAC_ENTRY_SIZE: usize = 2580;
 pub const PAC_R100_VERSION: &[u8; 48] =
-    b"B\0P\0_\0R\01\0.\00\0.\00\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"; // "BP_R1.0.0" in UTF-16
+    b"B\0P\0_\0R\x001\0.\x000\0.\x000\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"; // "BP_R1.0.0" in UTF-16
 pub const PAC_R201_VERSION: &[u8; 44] =
-    b"B\0P\0_\0R\02\0.\00\0.\01\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"; // "BP_R2.0.1" in UTF-16
+    b"B\0P\0_\0R\x002\0.\x000\0.\x001\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"; // "BP_R2.0.1" in UTF-16
 
 #[derive(Error, Debug)]
 pub enum PacError {
@@ -154,8 +154,8 @@ pub enum CheckFlag {
 }
 
 pub enum FlashType {
-    NOR,
-    NAND,
+    Nor,
+    Nand,
 }
 
 pub enum NandStrategy {
@@ -283,9 +283,9 @@ impl PacFile {
             }
 
             let flash_type = match raw_header.dw_flash_type.get() {
-                0 => FlashType::NOR,
-                1 => FlashType::NAND,
-                _ => FlashType::NAND,
+                0 => FlashType::Nor,
+                1 => FlashType::Nand,
+                _ => FlashType::Nand,
             };
 
             let nand_strategy = match raw_header.dw_nand_strategy.get() {
@@ -379,9 +379,9 @@ impl PacFile {
             }
 
             let flash_type = match raw_header.dw_flash_type.get() {
-                0 => FlashType::NOR,
-                1 => FlashType::NAND,
-                _ => FlashType::NAND,
+                0 => FlashType::Nor,
+                1 => FlashType::Nand,
+                _ => FlashType::Nand,
             };
 
             let nand_strategy = match raw_header.dw_nand_strategy.get() {
@@ -422,9 +422,9 @@ impl PacFile {
 
             Ok(_self)
         } else {
-            return Err(PacError::UnsupportedVersion(decode_zerocopy_utf16(
+            Err(PacError::UnsupportedVersion(decode_zerocopy_utf16(
                 &header_bytes[..44],
-            )));
+            )))
         }
     }
 

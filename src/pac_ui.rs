@@ -190,8 +190,8 @@ pub fn handle_pac_subcommand(cmd: PacSubcommand) {
             println!(
                 "Flash type: {}",
                 match pac.flash_type {
-                    FlashType::NAND => "NAND",
-                    FlashType::NOR => "NOR",
+                    FlashType::Nand => "NAND",
+                    FlashType::Nor => "NOR",
                 }
             );
             println!(
@@ -282,7 +282,7 @@ pub fn handle_pac_subcommand(cmd: PacSubcommand) {
                         match f {
                             PacEntryField::Id => e.file_id.clone(),
                             PacEntryField::Name => e.file_name.clone(),
-                            PacEntryField::Size => HumanBytes(e.file_size as u64).to_string(),
+                            PacEntryField::Size => HumanBytes(e.file_size).to_string(),
                             PacEntryField::Addrs => e
                                 .addrs
                                 .iter()
@@ -427,17 +427,15 @@ pub fn handle_pac_subcommand(cmd: PacSubcommand) {
                     }
                 };
 
-                let size: u64 = f.file_size.into();
-
                 if let Err(e) = inf.seek(SeekFrom::Start(f.data_offset)) {
                     eprintln!("Failed to seek to \"{}\": {}", f.file_name, e);
                     exit(1);
                 }
 
-                let pb = ProgressBar::new(size).with_style(file_style.clone());
+                let pb = ProgressBar::new(f.file_size).with_style(file_style.clone());
                 pb.set_message(f.file_name.clone());
 
-                let mut remaining = size;
+                let mut remaining = f.file_size;
                 while remaining > 0 {
                     let sz = remaining.min(CHUNK_SIZE as u64) as usize;
                     if let Err(e) = inf.read_exact(&mut chunk[..sz]) {
